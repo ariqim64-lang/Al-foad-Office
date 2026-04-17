@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>نظام متابعة المعاملات | مكتب سفريات وسياحة</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{
+      --bg:#08111f;--bg2:#0f172a;--card:#ffffff;--line:#e5e7eb;--text:#0f172a;--muted:#64748b;
+      --gold:#d4af37;--gold-soft:#f7e7a6;--accent:#b91c1c;--accent2:#1d4ed8;--glass:rgba(255,255,255,.08);
+      --shadow:0 20px 50px rgba(2,6,23,.25);--radius:24px;
+    }
+    *{box-sizing:border-box} html,body{margin:0;padding:0;font-family:Tahoma,Arial,sans-serif;background:linear-gradient(180deg,#07111d,#0a1a2e 35%,#eef3f9 36%,#f6f8fb 100%);color:var(--text)}
+    a{text-decoration:none;color:inherit} button,input,select,textarea{font:inherit}
+    .wrap{max-width:1320px;margin:auto;padding:24px}
+    .hero{position:relative;overflow:hidden;border-radius:34px;padding:34px;background:linear-gradient(135deg,#091324 0%,#13284d 45%,#7c2d12 130%);box-shadow:var(--shadow);color:#fff;margin-bottom:24px}
+    .hero:before,.hero:after{content:"";position:absolute;border-radius:50%;filter:blur(20px);opacity:.25}.hero:before{width:320px;height:320px;background:#d4af37;top:-120px;left:-80px}.hero:after{width:260px;height:260px;background:#60a5fa;bottom:-120px;right:-80px}
+    .nav{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px;position:relative;z-index:1}
+    .brand{display:flex;align-items:center;gap:14px}.logoBox{width:58px;height:58px;border-radius:18px;background:linear-gradient(135deg,var(--gold),#fff1a8);display:grid;place-items:center;color:#08111f;font-weight:900;font-size:22px;box-shadow:0 10px 30px rgba(212,175,55,.35)}
+    .brand h1{margin:0;font-size:26px}.brand p{margin:4px 0 0;color:#dbeafe;font-size:14px}
+    .topActions{display:flex;gap:10px;flex-wrap:wrap}
+    .btn{border:none;cursor:pointer;border-radius:16px;padding:12px 18px;font-weight:800;transition:.2s transform,.2s opacity}.btn:hover{transform:translateY(-1px)}
+    .btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold-soft));color:#111827}.btn-light{background:#fff;color:#0f172a}.btn-dark{background:#0f172a;color:#fff}.btn-accent{background:linear-gradient(135deg,#1d4ed8,#7c3aed);color:#fff}.btn-outline{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35)}
+    .heroGrid{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center;position:relative;z-index:1}.hero h2{font-size:42px;line-height:1.3;margin:10px 0 14px}.hero .sub{font-size:17px;color:#e5eefc;max-width:760px}
+    .heroCard{background:var(--glass);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14);padding:18px;border-radius:28px;box-shadow:var(--shadow)}
+    .heroStats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}.stat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:16px}.stat span{display:block;color:#cbd5e1;font-size:13px}.stat b{display:block;font-size:26px;margin-top:5px}
+    .formLine{display:grid;grid-template-columns:1fr auto;gap:10px}.searchInput,.field input,.field select,.field textarea{width:100%;padding:14px 16px;border-radius:16px;border:1px solid #dbe3ef;background:#fff}.field textarea{min-height:100px;resize:vertical}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:20px;box-shadow:0 16px 40px rgba(15,23,42,.08)}
+    .sectionTitle{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px}.sectionTitle h3{margin:0;font-size:24px}
+    .publicArea{display:grid;grid-template-columns:1fr .95fr;gap:20px;margin-bottom:24px}.statusBox{padding:18px;border:1px solid #dbe3ef;border-radius:22px;background:#f8fbff}
+    .muted{color:var(--muted)} .hidden{display:none!important}
+    .pill{display:inline-block;padding:8px 12px;border-radius:999px;font-size:12px;font-weight:800}.s1{background:#fef3c7;color:#92400e}.s2{background:#dbeafe;color:#1d4ed8}.s3{background:#ede9fe;color:#6d28d9}.s4{background:#dcfce7;color:#166534}.s5{background:#fee2e2;color:#991b1b}
+    .dashboard{display:grid;grid-template-columns:290px 1fr;gap:20px}.sidebar{background:linear-gradient(180deg,#0f172a,#16263f);color:#fff;border-radius:28px;padding:20px;box-shadow:var(--shadow)}
+    .sideBtn{display:block;width:100%;text-align:right;border:none;background:rgba(255,255,255,.06);color:#fff;padding:14px 16px;border-radius:16px;margin-bottom:10px;cursor:pointer;font-weight:700}.sideBtn.active,.sideBtn:hover{background:linear-gradient(135deg,#1d4ed8,#7c3aed)}
+    .panel{display:none}.panel.active{display:block}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.field{display:flex;flex-direction:column;gap:7px;margin-bottom:12px}.field label{color:#475569;font-size:14px}
+    .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}.kpi{background:#fff;border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 10px 30px rgba(15,23,42,.06)}.kpi span{color:var(--muted);font-size:13px}.kpi b{display:block;font-size:28px;margin-top:6px}
+    table{width:100%;border-collapse:collapse}th,td{padding:12px 10px;border-bottom:1px solid #e5e7eb;text-align:right;vertical-align:top;font-size:14px}th{background:#f8fafc}
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.officePreview{background:linear-gradient(135deg,#fff,#fffaf0);border:1px solid #f1e5b0;border-radius:26px;padding:22px}
+    .receipt{background:#fff;border:1px solid #e5e7eb;border-radius:28px;padding:26px;max-width:850px;margin:auto;box-shadow:0 16px 40px rgba(15,23,42,.08)}.receiptHead{display:flex;justify-content:space-between;gap:16px;align-items:center;border-bottom:2px dashed #e5e7eb;padding-bottom:14px;margin-bottom:16px}.officeLogo{width:76px;height:76px;border-radius:20px;object-fit:cover;background:#f8fafc;border:1px solid #e5e7eb}.installBar{position:fixed;left:16px;bottom:16px;z-index:20}
+    .loginBox{max-width:470px;margin:auto;background:#fff;border:1px solid var(--line);border-radius:26px;padding:24px;box-shadow:0 20px 50px rgba(15,23,42,.12)}
+    .note{background:#f8fafc;border:1px dashed #cbd5e1;padding:14px;border-radius:18px;color:#475569;font-size:14px}
+    @media (max-width:1100px){.heroGrid,.publicArea,.dashboard,.grid2,.grid3,.kpis{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="nav">
+        <div class="brand">
+          <div class="logoBox">✈</div>
+          <div>
+            <h1 id="brandOfficeName">مكتب سفريات وسياحة</h1>
+            <p id="brandOfficeSub">نظام فاخر لمتابعة المعاملات والسندات والاستعلام العام</p>
+          </div>
+        </div>
+        <div class="topActions">
+          <button class="btn btn-outline" id="installBtnTop">تثبيت التطبيق</button>
+          <button class="btn btn-light" onclick="scrollToPublic()">استعلام عن المعاملة</button>
+          <button class="btn btn-gold" onclick="openLogin()">دخول مدير النظام</button>
+        </div>
+      </div>
+      <div class="heroGrid">
+        <div>
+          <div class="pill" style="background:rgba(255,255,255,.14);color:#fff">حل احترافي لمكتب السفريات</div>
+          <h2>واجهة أولى فخمة للاستعلام عن حالة المعاملة برقم الجواز ثم دخول خاص لمدير النظام</h2>
+          <p class="sub">يمكنك ضبط اسم المكتب والشعار والأرقام والعنوان والعملات ونوع السندات، ثم إدارة الحالات من لوحة واحدة، مع إمكانية تثبيت الموقع كتطبيق من نفس الرابط.</p>
+          <div class="heroStats">
+            <div class="stat"><span>استعلام سريع</span><b>برقم الجواز</b></div>
+            <div class="stat"><span>لوحة تحكم</span><b>مدير النظام</b></div>
+            <div class="stat"><span>سندات قابلة للطباعة</span><b>قبض / صرف</b></div>
+          </div>
+        </div>
+        <div class="heroCard">
+          <h3 style="margin-top:0">ابدأ الاستعلام مباشرة</h3>
+          <div class="formLine">
+            <input id="heroPassportSearch" class="searchInput" placeholder="أدخل رقم الجواز أو رقم المعاملة" />
+            <button class="btn btn-gold" onclick="searchPublic('heroPassportSearch')">استعلام</button>
+          </div>
+          <div class="note" style="margin-top:12px">إذا كنت مدير النظام فاضغط على زر <b>دخول مدير النظام</b> وسجّل الدخول بحساب Supabase Auth الخاص بك.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="publicArea" id="publicArea">
+      <div class="card">
+        <div class="sectionTitle"><h3>استعلام العميل</h3><span class="muted">الواجهة الأولى للعملاء</span></div>
+        <div class="grid2">
+          <div class="field">
+            <label>رقم الجواز أو رقم المعاملة</label>
+            <input id="publicSearchInput" placeholder="مثال: A1234567 أو TRX-1001" />
+          </div>
+          <div class="field" style="justify-content:end">
+            <label>&nbsp;</label>
+            <button class="btn btn-accent" onclick="searchPublic('publicSearchInput')">عرض الحالة</button>
+          </div>
+        </div>
+        <div id="publicResult" class="statusBox muted">أدخل رقم الجواز أو رقم المعاملة لعرض الحالة الحالية.</div>
+      </div>
+      <div class="card">
+        <div class="sectionTitle"><h3>معلومات المكتب</h3><span class="muted">تتغير من لوحة المدير</span></div>
+        <div class="officePreview">
+          <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+            <img id="publicLogo" class="officeLogo hidden" alt="logo" />
+            <div>
+              <h3 id="publicOfficeName" style="margin:0 0 8px">مكتب سفريات وسياحة</h3>
+              <div id="publicOfficeAddress" class="muted">العنوان يظهر هنا</div>
+              <div id="publicOfficePhones" class="muted" style="margin-top:8px">الأرقام تظهر هنا</div>
+              <div id="publicCurrencies" class="muted" style="margin-top:8px">العملات المعتمدة: -</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="loginSection" class="hidden" style="margin-bottom:24px">
+      <div class="loginBox">
+        <div class="sectionTitle"><h3>تسجيل دخول مدير النظام</h3><button class="btn btn-dark" onclick="closeLogin()">إغلاق</button></div>
+        <div class="field"><label>البريد الإلكتروني</label><input id="adminEmail" type="email" placeholder="admin@example.com" /></div>
+        <div class="field"><label>كلمة المرور</label><input id="adminPassword" type="password" placeholder="********" /></div>
+        <div class="field"><label>SUPABASE URL</label><input id="supabaseUrlInput" placeholder="https://xxxx.supabase.co" /></div>
+        <div class="field"><label>SUPABASE PUBLISHABLE / ANON KEY</label><textarea id="supabaseKeyInput" placeholder="ضع المفتاح العام هنا"></textarea></div>
+        <div class="toolbar">
+          <button class="btn btn-gold" onclick="saveConfig()">حفظ إعداد الربط</button>
+          <button class="btn btn-accent" onclick="loginAdmin()">دخول</button>
+          <button class="btn btn-light" onclick="testConnection()">اختبار الاتصال</button>
+        </div>
+        <div class="note">هذه النسخة تستخدم تسجيل دخول Supabase Auth للمدير. أنشئ مستخدم مدير من داخل لوحة Supabase ثم سجّل به هنا.</div>
+      </div>
+    </section>
+
+    <section id="adminDashboard" class="dashboard hidden">
+      <aside class="sidebar">
+        <h3 style="margin-top:0">لوحة المدير</h3>
+        <p id="adminEmailLabel" style="color:#cbd5e1;font-size:14px"></p>
+        <button class="sideBtn active" onclick="openPanel('panelDashboard', this)">الرئيسية</button>
+        <button class="sideBtn" onclick="openPanel('panelCases', this)">إدارة المعاملات</button>
+        <button class="sideBtn" onclick="openPanel('panelSettings', this)">إعدادات المكتب</button>
+        <button class="sideBtn" onclick="openPanel('panelReceipt', this)">السندات والطباعة</button>
+        <button class="sideBtn" onclick="logoutAdmin()">تسجيل الخروج</button>
+      </aside>
+      <main>
+        <div id="panelDashboard" class="panel active">
+          <div class="kpis">
+            <div class="kpi"><span>كل المعاملات</span><b id="kpiAll">0</b></div>
+            <div class="kpi"><span>لدى المكتب المخلص</span><b id="kpiBroker">0</b></div>
+            <div class="kpi"><span>لدى الشركة الناقلة</span><b id="kpiCarrier">0</b></div>
+            <div class="kpi"><span>منتهية / بالمكتب</span><b id="kpiDone">0</b></div>
+          </div>
+          <div class="card">
+            <div class="sectionTitle"><h3>ملخص سريع</h3></div>
+            <div class="note">من هنا تدير كل شيء: الحالات، السندات، العملات، شعار المكتب، العنوان، والأرقام.</div>
+          </div>
+        </div>
+
+        <div id="panelCases" class="panel">
+          <div class="card">
+            <div class="sectionTitle"><h3>إضافة / تعديل معاملة</h3><span class="muted">مع ربط السند والعملة</span></div>
+            <div class="grid3">
+              <div class="field"><label>رقم المعاملة</label><input id="case_id" /></div>
+              <div class="field"><label>اسم العميل</label><input id="full_name" /></div>
+              <div class="field"><label>رقم الجواز</label><input id="passport_no" /></div>
+            </div>
+            <div class="grid3">
+              <div class="field"><label>المهنة</label><input id="profession" /></div>
+              <div class="field"><label>المكتب المخلص</label><input id="broker_office" /></div>
+              <div class="field"><label>الشركة الناقلة</label><input id="carrier_name" /></div>
+            </div>
+            <div class="grid3">
+              <div class="field"><label>حالة المعاملة</label>
+                <select id="status">
+                  <option>لدى المكتب المخلص</option>
+                  <option>لدى الشركة الناقلة</option>
+                  <option>مؤشرة في السفارة</option>
+                  <option>عاد الجواز وهو موجود في المكتب</option>
+                  <option>تم تسليم الجواز للعميل</option>
+                </select>
+              </div>
+              <div class="field"><label>نوع السند</label>
+                <select id="voucher_type"><option>قبض</option><option>صرف</option></select>
+              </div>
+              <div class="field"><label>العملة</label><input id="currency" placeholder="مثال: ريال يمني" /></div>
+            </div>
+            <div class="grid3">
+              <div class="field"><label>المبلغ</label><input id="amount" type="number" step="0.01" /></div>
+              <div class="field"><label>تم التسليم إلى</label><input id="delivered_to" /></div>
+              <div class="field"><label>رقم الهاتف</label><input id="phone" /></div>
+            </div>
+            <div class="field"><label>ملاحظات</label><textarea id="notes"></textarea></div>
+            <div class="toolbar">
+              <button class="btn btn-gold" onclick="saveCase()">حفظ المعاملة</button>
+              <button class="btn btn-light" onclick="resetForm()">تفريغ الحقول</button>
+            </div>
+          </div>
+          <div class="card" style="margin-top:18px">
+            <div class="sectionTitle"><h3>قائمة المعاملات</h3></div>
+            <div class="toolbar">
+              <input id="adminSearch" class="searchInput" style="max-width:320px" oninput="loadCases()" placeholder="بحث بالاسم أو الجواز أو الرقم" />
+              <select id="filterStatus" class="searchInput" style="max-width:260px" onchange="loadCases()">
+                <option value="">كل الحالات</option>
+                <option>لدى المكتب المخلص</option><option>لدى الشركة الناقلة</option><option>مؤشرة في السفارة</option><option>عاد الجواز وهو موجود في المكتب</option><option>تم تسليم الجواز للعميل</option>
+              </select>
+              <select id="bulkStatus" class="searchInput" style="max-width:260px">
+                <option>لدى المكتب المخلص</option><option>لدى الشركة الناقلة</option><option>مؤشرة في السفارة</option><option>عاد الجواز وهو موجود في المكتب</option><option>تم تسليم الجواز للعميل</option>
+              </select>
+              <button class="btn btn-accent" onclick="bulkUpdateStatus()">تحديث المحدد</button>
+            </div>
+            <div style="overflow:auto">
+              <table>
+                <thead><tr><th><input type="checkbox" onchange="toggleAll(this)" /></th><th>رقم</th><th>الاسم</th><th>الجواز</th><th>الحالة</th><th>السند</th><th>العملة</th><th>إجراءات</th></tr></thead>
+                <tbody id="casesTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="panelSettings" class="panel">
+          <div class="card">
+            <div class="sectionTitle"><h3>إعدادات المكتب</h3><span class="muted">اسم المكتب، الشعار، العنوان، الأرقام، العملات</span></div>
+            <div class="grid2">
+              <div class="field"><label>اسم المكتب</label><input id="office_name" placeholder="مثال: مكتب العادل للسفريات والسياحة" /></div>
+              <div class="field"><label>شعار المكتب (رابط صورة)</label><input id="office_logo_url" placeholder="https://.../logo.png" /></div>
+            </div>
+            <div class="grid2">
+              <div class="field"><label>عنوان المكتب</label><input id="office_address" /></div>
+              <div class="field"><label>أرقام المكتب</label><input id="office_phones" placeholder="779300222 - 01xxxxxx" /></div>
+            </div>
+            <div class="grid2">
+              <div class="field"><label>العملات المتاحة</label><input id="allowed_currencies" placeholder="ريال يمني, ريال سعودي, دولار" /></div>
+              <div class="field"><label>عنوان السند</label><input id="voucher_title" placeholder="سند قبض / سند صرف" /></div>
+            </div>
+            <div class="field"><label>تذييل السند</label><textarea id="voucher_footer" placeholder="مثال: نشكركم على ثقتكم بنا"></textarea></div>
+            <div class="toolbar"><button class="btn btn-gold" onclick="saveOfficeSettings()">حفظ إعدادات المكتب</button><button class="btn btn-light" onclick="loadOfficeSettings()">إعادة تحميل</button></div>
+          </div>
+        </div>
+
+        <div id="panelReceipt" class="panel">
+          <div class="card">
+            <div class="sectionTitle"><h3>السند والطباعة</h3><span class="muted">اختر معاملة ثم اطبع السند</span></div>
+            <div class="toolbar">
+              <select id="receiptCaseSelect" class="searchInput" style="max-width:360px"></select>
+              <button class="btn btn-accent" onclick="buildReceipt()">عرض السند</button>
+              <button class="btn btn-gold" onclick="window.print()">طباعة</button>
+            </div>
+            <div id="receiptArea" class="receipt">
+              <div class="receiptHead">
+                <div style="display:flex;gap:14px;align-items:center">
+                  <img id="receiptLogo" class="officeLogo hidden" alt="logo" />
+                  <div>
+                    <h2 id="receiptOfficeName" style="margin:0 0 8px">اسم المكتب</h2>
+                    <div id="receiptOfficeAddress" class="muted">العنوان</div>
+                    <div id="receiptOfficePhones" class="muted" style="margin-top:6px">الأرقام</div>
+                  </div>
+                </div>
+                <div style="text-align:left">
+                  <div id="receiptTitleText" style="font-size:26px;font-weight:800">سند</div>
+                  <div class="muted" id="receiptDate"></div>
+                </div>
+              </div>
+              <div id="receiptBody">اختر معاملة من الأعلى ثم اضغط عرض السند.</div>
+              <div id="receiptFooterText" class="muted" style="margin-top:18px;border-top:1px dashed #e5e7eb;padding-top:12px"></div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </section>
+  </div>
+
+  <div class="installBar"><button id="installBtnBottom" class="btn btn-gold hidden">تثبيت التطبيق</button></div>
+
+  <script>
+    let supabase = null, currentUser = null, deferredPrompt = null, editingId = null;
+    const STATUS_CLASS = {'لدى المكتب المخلص':'s1','لدى الشركة الناقلة':'s2','مؤشرة في السفارة':'s3','عاد الجواز وهو موجود في المكتب':'s4','تم تسليم الجواز للعميل':'s5'};
+    const defaultOffice = {office_name:'مكتب سفريات وسياحة', office_logo_url:'', office_address:'العنوان يظهر هنا', office_phones:'الأرقام تظهر هنا', allowed_currencies:'ريال يمني, ريال سعودي', voucher_title:'سند قبض / صرف', voucher_footer:'نشكركم على ثقتكم بنا'};
+
+    function initSupabase(){ const url=localStorage.getItem('sb_url'); const key=localStorage.getItem('sb_key'); if(url&&key){supabase=window.supabase.createClient(url,key);} }
+    function saveConfig(){ localStorage.setItem('sb_url', supabaseUrlInput.value.trim()); localStorage.setItem('sb_key', supabaseKeyInput.value.trim()); initSupabase(); alert('تم حفظ إعداد الربط'); }
+    async function testConnection(){ try{ initSupabase(); if(!supabase) return alert('أدخل بيانات Supabase أولاً'); const {error}=await supabase.from('travel_cases').select('id').limit(1); if(error) throw error; alert('الاتصال ناجح'); } catch(err){ alert('فشل الاتصال: '+err.message); } }
+    function scrollToPublic(){ document.getElementById('publicArea').scrollIntoView({behavior:'smooth'}); }
+    function openLogin(){ loginSection.classList.remove('hidden'); loginSection.scrollIntoView({behavior:'smooth'}); }
+    function closeLogin(){ loginSection.classList.add('hidden'); }
+    function openPanel(id,btn){ document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active')); document.getElementById(id).classList.add('active'); document.querySelectorAll('.sideBtn').forEach(x=>x.classList.remove('active')); if(btn) btn.classList.add('active'); if(id==='panelCases') loadCases(); if(id==='panelReceipt') loadReceiptCases(); if(id==='panelSettings') loadOfficeSettings(); }
+
+    async function loginAdmin(){ try{ if(!supabase) return alert('احفظ إعداد الربط أولاً'); const email=adminEmail.value.trim(), password=adminPassword.value.trim(); if(!email||!password) return alert('أدخل البريد وكلمة المرور'); const {data,error}=await supabase.auth.signInWithPassword({email,password}); if(error) throw error; currentUser=data.user; adminEmailLabel.textContent='المستخدم: '+currentUser.email; adminDashboard.classList.remove('hidden'); loginSection.classList.add('hidden'); await ensureOfficeSettings(); await loadOfficeSettings(); await loadCases(); }catch(err){ alert('فشل الدخول: '+err.message); } }
+    async function logoutAdmin(){ if(!supabase) return; await supabase.auth.signOut(); currentUser=null; adminDashboard.classList.add('hidden'); }
+
+    async function ensureOfficeSettings(){ const {data}=await supabase.from('office_settings').select('*').limit(1).maybeSingle(); if(!data){ await supabase.from('office_settings').insert(defaultOffice); } }
+    async function loadOfficeSettings(){ try{ if(!supabase) return; const {data,error}=await supabase.from('office_settings').select('*').limit(1).maybeSingle(); if(error) throw error; const s=data||defaultOffice; office_name.value=s.office_name||''; office_logo_url.value=s.office_logo_url||''; office_address.value=s.office_address||''; office_phones.value=s.office_phones||''; allowed_currencies.value=s.allowed_currencies||''; voucher_title.value=s.voucher_title||''; voucher_footer.value=s.voucher_footer||''; applyOfficeSettingsToPublic(s); }catch(err){ console.error(err); } }
+    function applyOfficeSettingsToPublic(s){ brandOfficeName.textContent=s.office_name||defaultOffice.office_name; publicOfficeName.textContent=s.office_name||defaultOffice.office_name; receiptOfficeName.textContent=s.office_name||defaultOffice.office_name; publicOfficeAddress.textContent=s.office_address||defaultOffice.office_address; receiptOfficeAddress.textContent=s.office_address||defaultOffice.office_address; publicOfficePhones.textContent=s.office_phones||defaultOffice.office_phones; receiptOfficePhones.textContent=s.office_phones||defaultOffice.office_phones; publicCurrencies.textContent='العملات المعتمدة: '+(s.allowed_currencies||'-'); receiptTitleText.textContent=s.voucher_title||'سند'; receiptFooterText.textContent=s.voucher_footer||''; [publicLogo,receiptLogo].forEach(img=>{ if(s.office_logo_url){ img.src=s.office_logo_url; img.classList.remove('hidden'); } else { img.classList.add('hidden'); } }); }
+    async function saveOfficeSettings(){ try{ const payload={office_name:office_name.value.trim(),office_logo_url:office_logo_url.value.trim(),office_address:office_address.value.trim(),office_phones:office_phones.value.trim(),allowed_currencies:allowed_currencies.value.trim(),voucher_title:voucher_title.value.trim(),voucher_footer:voucher_footer.value.trim()}; const {data:existing}=await supabase.from('office_settings').select('id').limit(1).maybeSingle(); let q; if(existing){ q=await supabase.from('office_settings').update(payload).eq('id',existing.id);} else { q=await supabase.from('office_settings').insert(payload);} if(q.error) throw q.error; alert('تم حفظ إعدادات المكتب'); applyOfficeSettingsToPublic(payload); }catch(err){ alert('تعذر حفظ الإعدادات: '+err.message); } }
+
+    function getFormData(){ return {case_id:case_id.value.trim(),full_name:full_name.value.trim(),passport_no:passport_no.value.trim(),profession:profession.value.trim(),broker_office:broker_office.value.trim(),carrier_name:carrier_name.value.trim(),status:status.value,voucher_type:voucher_type.value,currency:currency.value.trim(),amount:amount.value||null,delivered_to:delivered_to.value.trim(),phone:phone.value.trim(),notes:notes.value.trim()}; }
+    async function saveCase(){ try{ if(!supabase) return alert('أدخل إعدادات الربط'); const p=getFormData(); if(!p.case_id||!p.full_name||!p.passport_no) return alert('رقم المعاملة والاسم ورقم الجواز مطلوبة'); let r; if(editingId){ r=await supabase.from('travel_cases').update(p).eq('id',editingId);} else { r=await supabase.from('travel_cases').insert(p);} if(r.error) throw r.error; alert('تم حفظ المعاملة'); resetForm(); loadCases(); loadReceiptCases(); }catch(err){ alert('تعذر الحفظ: '+err.message); } }
+    function resetForm(){ editingId=null; ['case_id','full_name','passport_no','profession','broker_office','carrier_name','currency','amount','delivered_to','phone','notes'].forEach(id=>document.getElementById(id).value=''); status.value='لدى المكتب المخلص'; voucher_type.value='قبض'; }
+    async function loadCases(){ try{ if(!supabase) return; let q=supabase.from('travel_cases').select('*').order('updated_at',{ascending:false}); if(filterStatus.value) q=q.eq('status',filterStatus.value); if(adminSearch.value.trim()){ const s=adminSearch.value.trim(); q=q.or(`full_name.ilike.%${s}%,passport_no.ilike.%${s}%,case_id.ilike.%${s}%`); } const {data,error}=await q; if(error) throw error; renderCases(data||[]); renderKpis(data||[]);}catch(err){ console.error(err); } }
+    function renderKpis(data){ kpiAll.textContent=data.length; kpiBroker.textContent=data.filter(x=>x.status==='لدى المكتب المخلص').length; kpiCarrier.textContent=data.filter(x=>x.status==='لدى الشركة الناقلة').length; kpiDone.textContent=data.filter(x=>['مؤشرة في السفارة','عاد الجواز وهو موجود في المكتب','تم تسليم الجواز للعميل'].includes(x.status)).length; }
+    function renderCases(data){ casesTable.innerHTML=''; if(!data.length){ casesTable.innerHTML='<tr><td colspan="8" class="muted">لا توجد بيانات</td></tr>'; return; } data.forEach(item=>{ const tr=document.createElement('tr'); tr.innerHTML=`<td><input type="checkbox" class="case-check" value="${item.id}" /></td><td>${item.case_id||''}</td><td>${item.full_name||''}</td><td>${item.passport_no||''}</td><td><span class="pill ${STATUS_CLASS[item.status]||'s1'}">${item.status||''}</span></td><td>${item.voucher_type||'-'} ${item.amount?'- '+item.amount:''}</td><td>${item.currency||'-'}</td><td><button class="btn btn-light" onclick='editCase(${JSON.stringify(item).replace(/'/g,"&#39;")})'>تعديل</button></td>`; casesTable.appendChild(tr); }); }
+    function editCase(item){ editingId=item.id; case_id.value=item.case_id||''; full_name.value=item.full_name||''; passport_no.value=item.passport_no||''; profession.value=item.profession||''; broker_office.value=item.broker_office||''; carrier_name.value=item.carrier_name||''; status.value=item.status||'لدى المكتب المخلص'; voucher_type.value=item.voucher_type||'قبض'; currency.value=item.currency||''; amount.value=item.amount||''; delivered_to.value=item.delivered_to||''; phone.value=item.phone||''; notes.value=item.notes||''; openPanel('panelCases', document.querySelectorAll('.sideBtn')[1]); window.scrollTo({top:0,behavior:'smooth'}); }
+    function toggleAll(master){ document.querySelectorAll('.case-check').forEach(ch=>ch.checked=master.checked); }
+    async function bulkUpdateStatus(){ try{ const ids=[...document.querySelectorAll('.case-check:checked')].map(x=>Number(x.value)); if(!ids.length) return alert('اختر معاملات أولاً'); const {error}=await supabase.from('travel_cases').update({status:bulkStatus.value}).in('id',ids); if(error) throw error; alert('تم تحديث الحالات'); loadCases(); }catch(err){ alert('فشل التحديث: '+err.message); } }
+    async function searchPublic(inputId){ try{ if(!supabase) return alert('الموقع غير مربوط بعد'); const q=document.getElementById(inputId).value.trim(); if(!q) return; const {data,error}=await supabase.from('travel_cases').select('case_id,full_name,passport_no,status,broker_office,carrier_name,updated_at,notes').or(`passport_no.eq.${q},case_id.eq.${q}`).limit(1).maybeSingle(); if(error) throw error; if(!data){ publicResult.className='statusBox muted'; publicResult.innerHTML='لم يتم العثور على معاملة بهذا الرقم.'; return; } publicResult.className='statusBox'; publicResult.innerHTML=`<div style="display:grid;gap:10px"><div><b>الاسم:</b> ${data.full_name}</div><div><b>رقم المعاملة:</b> ${data.case_id}</div><div><b>رقم الجواز:</b> ${data.passport_no}</div><div><b>الحالة الحالية:</b> <span class="pill ${STATUS_CLASS[data.status]||'s1'}">${data.status}</span></div><div><b>المكتب المخلص:</b> ${data.broker_office||'-'}</div><div><b>الشركة الناقلة:</b> ${data.carrier_name||'-'}</div><div><b>آخر تحديث:</b> ${new Date(data.updated_at).toLocaleString('ar-YE')}</div><div><b>ملاحظات:</b> ${data.notes||'-'}</div></div>`; }catch(err){ alert('تعذر الاستعلام: '+err.message); } }
+    async function loadReceiptCases(){ const {data}=await supabase.from('travel_cases').select('id,case_id,full_name,passport_no,voucher_type,amount,currency,phone,notes').order('updated_at',{ascending:false}); receiptCaseSelect.innerHTML=''; (data||[]).forEach(x=>{ const op=document.createElement('option'); op.value=x.id; op.textContent=`${x.case_id} - ${x.full_name}`; receiptCaseSelect.appendChild(op); }); }
+    async function buildReceipt(){ const id=receiptCaseSelect.value; if(!id) return; const {data,error}=await supabase.from('travel_cases').select('*').eq('id',id).maybeSingle(); if(error||!data) return; const {data:s}=await supabase.from('office_settings').select('*').limit(1).maybeSingle(); applyOfficeSettingsToPublic(s||defaultOffice); receiptDate.textContent=new Date().toLocaleString('ar-YE'); receiptBody.innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px"><div><b>اسم العميل:</b> ${data.full_name}</div><div><b>رقم المعاملة:</b> ${data.case_id}</div><div><b>رقم الجواز:</b> ${data.passport_no}</div><div><b>المهنة:</b> ${data.profession||'-'}</div><div><b>نوع السند:</b> ${data.voucher_type||'-'}</div><div><b>المبلغ:</b> ${data.amount||'-'}</div><div><b>العملة:</b> ${data.currency||'-'}</div><div><b>الهاتف:</b> ${data.phone||'-'}</div><div><b>سُلِّم إلى:</b> ${data.delivered_to||'-'}</div><div><b>الحالة الحالية:</b> ${data.status||'-'}</div></div><div style="margin-top:16px"><b>ملاحظات:</b><div class="note" style="margin-top:8px">${data.notes||'-'}</div></div>`; }
+
+    window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); deferredPrompt=e; installBtnBottom.classList.remove('hidden'); });
+    async function installApp(){ if(!deferredPrompt) return alert('خيار التثبيت يظهر فقط من الأجهزة أو المتصفحات الداعمة'); deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt=null; installBtnBottom.classList.add('hidden'); }
+    installBtnBottom.onclick=installApp; installBtnTop.onclick=installApp;
+
+    if('serviceWorker' in navigator){ window.addEventListener('load', ()=>navigator.serviceWorker.register('./sw.js')); }
+    initSupabase(); supabaseUrlInput.value=localStorage.getItem('sb_url')||'https://ufrxwwegpifshptiiapj.supabase.co'; supabaseKeyInput.value=localStorage.getItem('sb_key')||'sb_publishable_NuOgtP6D1cD4HsZVE1j_rA_E-HPe-6P';
+    window.addEventListener('DOMContentLoaded', async ()=>{ initSupabase(); if(supabase){ await loadOfficeSettings().catch(()=>{}); const {data}=await supabase.auth.getUser(); if(data?.user){ currentUser=data.user; adminEmailLabel.textContent='المستخدم: '+currentUser.email; adminDashboard.classList.remove('hidden'); await ensureOfficeSettings().catch(()=>{}); await loadCases().catch(()=>{}); } } });
+  </script>
+</body>
+</html>
